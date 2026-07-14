@@ -76,7 +76,11 @@ export default function App() {
 
     if (pctInmo > 0) {
       const base = precio * (pctInmo / 100)
-      items.push({ nombre: `Honorarios inmobiliaria <span style="font-size:9px;background:#1a1a1a;color:#cf731b;padding:1px 6px;border-radius:8px">RK ${pctInmo}%</span>`, detalle: `${pctInmo}% sobre precio + IVA 21%`, importe: base * 1.21, color: '#cf731b', esInmo: true })
+      const honorariosBase = Math.max(base, 3000) // mínimo 3.000 € antes de IVA
+      const detalle = base < 3000
+        ? `${pctInmo}% s/ precio → mín. 3.000 € + IVA 21%`
+        : `${pctInmo}% sobre precio + IVA 21%`
+      items.push({ nombre: `Honorarios inmobiliaria <span style="font-size:9px;background:#1a1a1a;color:#cf731b;padding:1px 6px;border-radius:8px">RK ${pctInmo}%</span>`, detalle, importe: honorariosBase * 1.21, color: '#cf731b', esInmo: true })
     }
 
     if (datos.hipoteca && hip.capital) {

@@ -134,7 +134,10 @@ export default function DatosPanel({ state, onChange }) {
               style={{ width: 86 }}
             />
             <span style={{ fontSize: 14, fontWeight: 700, color: '#cf731b', minWidth: 90, textAlign: 'right' }}>
-              {new Intl.NumberFormat('es-ES', { maximumFractionDigits: 0 }).format(Math.round(precio * pctInmo / 100))} €
+              {(() => {
+                const base = Math.max(precio * pctInmo / 100, 3000)
+                return new Intl.NumberFormat('es-ES', { maximumFractionDigits: 0 }).format(Math.round(base))
+              })()} € <span style={{fontSize:9,color:'#aaa',fontWeight:500}}>(+IVA)</span>
             </span>
           </div>
         </div>

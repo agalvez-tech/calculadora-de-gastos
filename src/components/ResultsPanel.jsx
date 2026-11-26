@@ -150,13 +150,14 @@ function buildPDF({ partidas, totalComprador, precio, datos, hip, hipCalc }) {
       const { cuota, totalPagado, totalIntereses } = hipCalc
       const hipRows = [
         ['Capital financiado', fmt(capital)],
+        ['Entrada necesaria', fmt(Math.max(0, precio - capital))],
         ['Plazo de amortización', plazo + ' años (' + plazo * 12 + ' cuotas)'],
         ['Tipo de hipoteca', tipo.charAt(0).toUpperCase() + tipo.slice(1)],
         ['TIN (tipo nominal anual)', tin.toFixed(2) + '%'],
         ['Cuota mensual', fmtD(cuota)],
         ['Total intereses', fmt(totalIntereses) + '  (' + Math.round(totalIntereses / totalPagado * 100) + '% del total pagado)'],
       ]
-      hipRows.forEach(([k, v], i) => tableRow(k, v, i, i === 4))
+      hipRows.forEach(([k, v], i) => tableRow(k, v, i, i === 1 || i === 5))
       y += 4
     }
 
@@ -165,6 +166,11 @@ function buildPDF({ partidas, totalComprador, precio, datos, hip, hipCalc }) {
     secTitle('4. Desembolso total estimado')
     tableRow('Precio de compraventa', fmt(precio), 0)
     tableRow('Gastos a tu cargo', fmt(totalComprador), 1)
+    if (hip && hipCalc) {
+      const entrada = Math.max(0, precio - hip.capital)
+      tableRow('Entrada necesaria', fmt(entrada), 0)
+      tableRow('Ahorro necesario (entrada + gastos)', fmt(entrada + totalComprador), 1, true)
+    }
     // Total destacado
     doc.setFillColor(26, 26, 26)
     doc.rect(M, y, CW, 9, 'F')

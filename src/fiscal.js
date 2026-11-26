@@ -18,8 +18,9 @@ export function calcularGastosCompra(precio, tipo, opciones = {}) {
       itp = precio * 0.04
       tipoAplicado = '4% (discapacidad)'
     } else if (familiaNumerosa) {
-      itp = precio * 0.04
-      tipoAplicado = '4% (familia numerosa / monoparental)'
+      const tasa = precio <= 180000 ? 3 : 4
+      itp = precio * tasa / 100
+      tipoAplicado = `${tasa}% (familia numerosa / monoparental)`
     } else if (joven35 && precio <= 180000) {
       itp = precio * 0.06
       tipoAplicado = '6% (menor de 35 años)'

@@ -17,7 +17,9 @@ export function calcRegistro() {
 // ── ITP Comunitat Valenciana ──────────────────────────────────────────────────
 export function calcITP({ precio, edad, uso, familia, discapacidad, discapTipo }) {
   if (discapacidad) return { tasa: 4, bonif: discapTipo === 'mental' ? 'Discap. mental/intelectual/psíquica ≥33%' : 'Discap. física/sensorial ≥65%' }
-  if (familia && precio <= 180000) return { tasa: 4, bonif: 'Familia numerosa/monoparental' }
+  if (familia) return precio <= 180000
+    ? { tasa: 3, bonif: 'Familia numerosa/monoparental' }
+    : { tasa: 4, bonif: 'Familia numerosa/monoparental' }
   if (edad === 'joven' && uso === 'habitual' && precio <= 180000) return { tasa: 6, bonif: 'Joven <35 años' }
   if (precio > 1000000) return { tasa: 11, bonif: 'Vivienda >1M€' }
   return { tasa: 9, bonif: null }

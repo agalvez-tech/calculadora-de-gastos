@@ -32,7 +32,7 @@ npm run dev
 - Sin dependencias de backend · Todo el cálculo en cliente
 
 ## Fiscalidad aplicada
-- ITP C. Valenciana: 9% general, 11% >1M€, 6% jóvenes <35, 4% discapacidad/familia numerosa
+- ITP C. Valenciana: 9% general, 11% >1M€, 6% jóvenes <35, 4% discapacidad, familia numerosa 3% (≤180.000 €) / 4%
 - Registro: arancel RD 1427/1989 por tramos
 - Notaría: arancel RD 1426/1989 estimado
 - Ley 5/2019: gastos hipoteca a cargo del banco

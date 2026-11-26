@@ -106,7 +106,7 @@ export default function GastosHipoteca() {
           <SectionTitle>Bonificaciones ITP (requieren documentación oficial)</SectionTitle>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
             <Toggle checked={joven35} onChange={setJoven35} label="Menor de 35 años (vivienda ≤180.000€) — ITP 6%" />
-            <Toggle checked={familiaNumerosa} onChange={setFamiliaNumerosa} label="Familia numerosa o monoparental — ITP 4%" />
+            <Toggle checked={familiaNumerosa} onChange={setFamiliaNumerosa} label="Familia numerosa o monoparental — ITP 3% (≤180.000 €) / 4%" />
             <Toggle checked={discapacidad} onChange={setDiscapacidad} label="Discapacidad (≥33% psíquica o ≥65% física/sensorial) — ITP 4%" />
           </div>
         </>

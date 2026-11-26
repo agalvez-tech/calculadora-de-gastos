@@ -67,10 +67,10 @@ export default function DatosPanel({ state, onChange }) {
                   Carnet de familia numerosa o monoparental requerido
                 </div>
                 <div style={{ fontSize: 11, color: '#666', lineHeight: 1.55 }}>
-                  Para aplicar el tipo reducido del <strong>4% de ITP</strong>, el comprador debe acreditar la condición con el <strong>carnet oficial vigente</strong> expedido por la Conselleria de Servicios Sociales de la Comunitat Valenciana (o equivalente de otra CCAA). Se exige su presentación ante notaría y en la autoliquidación del impuesto.
+                  Para aplicar el tipo reducido de ITP (<strong>3% hasta 180.000 €, 4% por encima</strong>), el comprador debe acreditar la condición con el <strong>carnet oficial vigente</strong> expedido por la Conselleria de Servicios Sociales de la Comunitat Valenciana (o equivalente de otra CCAA). Se exige su presentación ante notaría y en la autoliquidación del impuesto.
                 </div>
                 <div style={{ marginTop: 6, display: 'flex', gap: 6 }}>
-                  <Badge variant="green">Tipo general: 4% (hasta 180.000 €)</Badge>
+                  <Badge variant="green">{(precio || 0) <= 180000 ? 'Tipo aplicado: 3% (hasta 180.000 €)' : 'Tipo aplicado: 4% (más de 180.000 €)'}</Badge>
                 </div>
               </div>
             </div>

@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from 'react'
 import { ComposedChart, Bar, Line, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from 'recharts'
 import { Card, SectionTitle, Row, Field, Input, Select, SuffixInput, Divider, MetricCard } from './UI.jsx'
-import { TIPO_PRESETS, calcCuota, fmtEur, fmtEurD, fmtPct } from '../utils.js'
+import { TIPO_PRESETS, calcCuota, fmtEur, fmtEurD, fmtPct, tasacionNecesaria } from '../utils.js'
 
 const EURIBOR = 2.5
 
@@ -15,7 +15,7 @@ function resolveFromPreset(presetId, euribor = EURIBOR) {
 
 const TABS = ['Gráfica', 'Amortización', 'Comparativa']
 
-export default function HipotecaPanel({ hip, setHip, precio, hipCalc }) {
+export default function HipotecaPanel({ hip, setHip, precio, hipCalc, gastos = 0 }) {
   const [tab, setTab] = useState(0)
 
   const { pctFinanciacion, capital, plazo, presetId, tin, tipo, mesesFijo, tinPost } = hip
@@ -88,6 +88,55 @@ export default function HipotecaPanel({ hip, setHip, precio, hipCalc }) {
           </div>
         </Field>
       </Row>
+
+      {precio > 0 && (() => {
+        const tas = tasacionNecesaria(precio, capital)
+        const pcts = [...new Set([80, 90, 100, pctFinanciacion])].filter(p => p > 0).sort((a, b) => a - b)
+        const th = { padding: '7px 8px', color: '#cf731b', fontWeight: 700, fontSize: 10, textAlign: 'right' }
+        const td = { padding: '6px 8px', textAlign: 'right' }
+        return (
+          <div style={{ marginBottom: '1rem' }}>
+            <div style={{ background: tas > precio ? '#fff3e8' : '#EAF3DE', border: '1px solid ' + (tas > precio ? '#cf731b' : '#97C459'), borderRadius: 10, padding: '0.75rem 0.9rem', marginBottom: '0.75rem' }}>
+              <div style={{ fontSize: 10, fontWeight: 700, color: '#888', textTransform: 'uppercase', letterSpacing: 1 }}>Valor de tasación necesario</div>
+              <div style={{ fontSize: 22, fontWeight: 800, color: '#1a1a1a' }}>{fmtEur(tas)}</div>
+              <div style={{ fontSize: 11, color: '#555', lineHeight: 1.5 }}>
+                {tas > precio
+                  ? <>Para financiar el {pctFinanciacion}% la vivienda tiene que tasar al menos <b>{fmtEur(tas - precio)}</b> por encima del precio ({fmtPct(tas - precio, precio)} más). El banco presta como máximo el 80% de la tasación.</>
+                  : <>Con un {pctFinanciacion}% basta con que la tasación llegue al precio de compra.</>}
+              </div>
+            </div>
+            <div style={{ borderRadius: 8, border: '1px solid #e8e5e0', overflowX: 'auto' }}>
+              <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 11 }}>
+                <thead>
+                  <tr style={{ background: '#1a1a1a' }}>
+                    {['% Financ.', 'Tasación necesaria', 'Hipoteca', 'Aportación', 'Gastos', 'Total a aportar'].map((h, i) => (
+                      <th key={h} style={{ ...th, textAlign: i === 0 ? 'left' : 'right' }}>{h}</th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {pcts.map((p, i) => {
+                    const h = Math.round(precio * p / 100), ap = precio - h, cur = p === pctFinanciacion
+                    return (
+                      <tr key={p} onClick={() => handlePct(p)} style={{ cursor: 'pointer', background: cur ? '#fff3e8' : i % 2 ? '#fafaf8' : '#fff', fontWeight: cur ? 700 : 400 }}>
+                        <td style={{ ...td, textAlign: 'left', color: cur ? '#cf731b' : '#888' }}>{p}%{cur ? ' ←' : ''}</td>
+                        <td style={{ ...td, color: '#cf731b', fontWeight: 700 }}>{fmtEur(tasacionNecesaria(precio, h))}</td>
+                        <td style={td}>{fmtEur(h)}</td>
+                        <td style={td}>{fmtEur(ap)}</td>
+                        <td style={td}>{fmtEur(gastos)}</td>
+                        <td style={{ ...td, fontWeight: 700 }}>{fmtEur(ap + gastos)}</td>
+                      </tr>
+                    )
+                  })}
+                </tbody>
+              </table>
+            </div>
+            <div style={{ fontSize: 10, color: '#aaa', marginTop: 6, lineHeight: 1.6 }}>
+              ⚠️ Aunque la tasación salga favorable, la aprobación final (porcentaje y condiciones) la da el banco tras estudiar la tasación y el perfil del comprador.
+            </div>
+          </div>
+        )
+      })()}
 
       <Row cols={2}>
         <Field label="Plazo (años)">

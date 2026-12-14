@@ -105,6 +105,7 @@ export default function App() {
             setHip={setHip}
             precio={datos.precio}
             hipCalc={hipCalc}
+            gastos={totalComprador}
           />
         )}
         <ResultsPanel

@@ -1,5 +1,5 @@
 import React, { useState } from 'react'
-import { fmtEur, fmtEurD, fmtPct } from '../utils.js'
+import { fmtEur, fmtEurD, fmtPct, tasacionNecesaria } from '../utils.js'
 
 // ── PDF generado en cliente con jsPDF (cargado desde CDN lazy) ─────────────
 async function loadJsPDF() {
@@ -158,6 +158,17 @@ function buildPDF({ partidas, totalComprador, precio, datos, hip, hipCalc }) {
         ['Total intereses', fmt(totalIntereses) + '  (' + Math.round(totalIntereses / totalPagado * 100) + '% del total pagado)'],
       ]
       hipRows.forEach(([k, v], i) => tableRow(k, v, i, i === 1 || i === 5))
+      tableRow('Valor de tasación necesario', fmt(tasacionNecesaria(precio, capital)), hipRows.length, true)
+      y += 4
+
+      if (y > 225) { doc.addPage(); y = 20 }
+      doc.setFont('helvetica', 'bold'); doc.setFontSize(8); doc.setTextColor(...BLACK)
+      doc.text('Tasación necesaria según % de financiación', M, y); y += 5
+      ;[...new Set([80, 90, 100, hip.pctFinanciacion])].filter(p => p > 0).sort((a, b) => a - b).forEach((p, i) => {
+        const h = Math.round(precio * p / 100)
+        tableRow(p + '% · hipoteca ' + fmt(h) + ' · tasación mín. ' + fmt(tasacionNecesaria(precio, h)),
+          'Aportar ' + fmt(precio - h + totalComprador), i, p === hip.pctFinanciacion)
+      })
       y += 4
     }
 
@@ -189,6 +200,7 @@ function buildPDF({ partidas, totalComprador, precio, datos, hip, hipCalc }) {
       'El ITP se aplica sobre el mayor valor entre precio escriturado y valor de referencia catastral (Ley 11/2021).',
       'Los aranceles de notaría y registro son estimados conforme a RD 1426/1989 y RD 1427/1989.',
       'Desde la Ley 5/2019, los gastos de notaría, registro e IAJD de la hipoteca corren a cargo del banco.',
+      'El banco financia como máximo el 80% de la tasación. La aprobación final la da el banco según tasación y perfil del comprador.',
       'Se recomienda confirmar todos los importes con notaría, gestoría y entidad financiera antes de la firma.',
     ]
     doc.setFont('helvetica', 'normal'); doc.setFontSize(7); doc.setTextColor(160, 155, 150)

@@ -60,3 +60,7 @@ export const TIPO_PRESETS = [
   { id: 'mixta_5_30',  label: 'Mixta 5a fijo 3,00% / Euríbor+0,90%',    tin: 3.0,  tipo: 'mixta', mesesFijo: 60,  diff: 0.90 },
   { id: 'custom',      label: 'Personalizado…',                           tin: null, tipo: 'custom' },
 ]
+
+// El banco presta como máximo el 80% del valor de tasación (o del precio, el menor de los dos)
+export const LTV_BANCO = 0.8
+export const tasacionNecesaria = (precio, hipoteca) => Math.max(precio, hipoteca / LTV_BANCO)
